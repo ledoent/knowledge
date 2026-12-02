@@ -14,6 +14,18 @@ export function canPreview(extension) {
     return supported_extensions.includes(extension);
 }
 
+// PDFs open in Odoo's own pdf.js viewer, which only loads files from this origin.
+// ViewerJS bundled pdf.js 1.1.114, which runs script from a crafted PDF
+// (CVE-2018-5158, CVE-2024-4367); that copy is gone.
+function getPdfViewerUrl(file_url) {
+    return (
+        (window.location.origin || "") +
+        "/web/static/lib/pdfjs/web/viewer.html?file=" +
+        encodeURIComponent(file_url) +
+        "#pagemode=none"
+    );
+}
+
 export function getUrl(
     attachment_id,
     attachment_url,
@@ -21,6 +33,16 @@ export function getUrl(
     attachment_title
 ) {
     var url = "";
+    if (
+        attachment_extension === "pdf" &&
+        !(attachment_url && attachment_url.slice(0, 21) === "/web/static/lib/pdfjs")
+    ) {
+        return getPdfViewerUrl(
+            attachment_url
+                ? attachment_url.replace(window.location.origin, "")
+                : "/web/content/" + attachment_id
+        );
+    }
     if (attachment_url) {
         if (attachment_url.slice(0, 21) === "/web/static/lib/pdfjs") {
             url = (window.location.origin || "") + attachment_url;
