@@ -88,9 +88,22 @@ export function showPreview(
     attachment_info_list
 ) {
     if (split_screen && attachment_info_list) {
+        // The side panel loads each entry's previewUrl, which 20.0's mail
+        // attachments do not carry; build it for the ones it can show.
+        const previews = attachment_info_list
+            .filter((attachment) => canPreview(attachment.extension))
+            .map((attachment) => ({
+                id: attachment.id,
+                previewUrl: getUrl(
+                    attachment.id,
+                    attachment.defaultSource,
+                    attachment.extension,
+                    attachment.name
+                ),
+            }));
         env.bus.trigger("open_attachment_preview", {
             attachment_id,
-            attachment_info_list,
+            attachment_info_list: previews,
         });
     } else {
         window.open(

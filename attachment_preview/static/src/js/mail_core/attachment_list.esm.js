@@ -15,7 +15,7 @@ patch(AttachmentList.prototype, {
             attachment.id,
             attachment.defaultSource,
             attachment.extension,
-            attachment.filename,
+            attachment.name,
             split_screen,
             // 20.0 dropped AttachmentList.previewableAttachments. Core builds
             // the same list inline in its own onClickAttachment
